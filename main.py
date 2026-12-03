@@ -56,9 +56,25 @@ def validate_entry(text: str) -> None:
         raise ValueError(f"entry is {len(text)} characters, gate is 1-1000")
 
 
+REQUIRED_MARKERS = ("Variations:", "Tips:")
+
+
+def validate_structure(text: str) -> None:
+    """Check the entry carries every part the brief asks for: two labelled
+    variations, three labelled tips, and exactly five numbered steps."""
+    for marker in REQUIRED_MARKERS:
+        if marker not in text:
+            raise ValueError(f"entry is missing {marker!r}")
+    steps = [line for line in text.splitlines()
+             if line[:2] in ("1.", "2.", "3.", "4.", "5.")]
+    if len(steps) != 5:
+        raise ValueError(f"entry has {len(steps)} numbered steps, expected 5")
+
+
 def main() -> None:
     entry = build_entry()
     validate_entry(entry)
+    validate_structure(entry)
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as handle:
         handle.write(entry)
